@@ -1,0 +1,18 @@
+@font-face { font-family: "B612 Mono"; src: url(fonts/b612-mono.woff2) format("woff2"); }
+@font-face { font-family: "B612"; font-weight: 700; src: url(fonts/b612-bold.woff2) format("woff2"); }
+
+/* A tela do CDU. Quem usa define --u, a unidade de que tudo depende. */
+.tela {
+  position: relative; background: #050607; border-radius: calc(var(--u) * 1.4);
+  box-shadow: 0 0 0 calc(var(--u) * .9) #22211f, 0 0 0 calc(var(--u) * 1.2) #89847b;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6);
+  display: grid; grid-template: repeat(14, minmax(0, 1fr)) / repeat(24, minmax(0, 1fr));
+  font: 400 calc(var(--u) * 4.5)/1 "B612 Mono", "DejaVu Sans Mono", Menlo, monospace;
+}
+.tela span { display: grid; place-items: center; white-space: pre; filter: brightness(var(--brilho, 1)); }
+.tela .p { font-size: .76em; }
+.tela .branco { color: #f2f4f2; } .tela .ciano { color: #4fe3f2; } .tela .verde { color: #3fe06a; }
+.tela .magenta { color: #ff7af5; } .tela .ambar { color: #ffb52e; } .tela .vermelho { color: #ff5a4a; }
+.tela .inativa { opacity: .5; }
+.tela .inv { background: #d9dcd9; color: #050607; }
+.tela .caixa::before { content: ""; width: 68%; height: 74%; border: max(1px, calc(var(--u) * .24)) solid; }

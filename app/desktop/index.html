@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CDU 738</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+<link rel="stylesheet" href="../painel/tela.css">
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<div class="barra-titulo">CDU 738</div>
+
+<aside class="lado">
+  <div class="marca">
+    <div class="logo">738</div>
+    <div><b>CDU 738</b><small>o FMC na sua mão</small></div>
+  </div>
+  <nav id="nav">
+    <button type="button" data-ir="painel" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Painel</button>
+    <button type="button" data-ir="conectar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="17" rx="2.5"/><path d="M8 17.5h3M19 8v9a2 2 0 0 1-2 2"/></svg>Tablet e celular</button>
+    <button type="button" data-ir="pmdg"><svg viewBox="0 0 24 24"><path d="M10.2 13.8 3 11l1.5-1.5 7.2.9 4.6-4.6a2 2 0 0 1 2.9 2.9l-4.6 4.6.9 7.2L14 22l-2.8-7.2"/></svg>PMDG 737</button>
+    <button type="button" data-ir="config"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>Configurações</button>
+  </nav>
+  <div class="lado-pe">
+    <button type="button" class="nova-versao" data-ir="config" id="nova" hidden>Nova versão <span class="mono" id="nova-v"></span></button>
+    <div class="resumo"><i class="luz" id="lado-luz"></i><span id="lado-texto">Iniciando…</span></div>
+    <button type="button" class="btn vazio" data-acao="sair">Sair do CDU 738</button>
+  </div>
+</aside>
+
+<main>
+  <header class="topo">
+    <div><h1 id="titulo">Painel</h1><p id="subtitulo"></p></div>
+    <div class="relogio"><span class="mono" id="utc">--:--:--</span><small>UTC</small></div>
+  </header>
+
+  <p class="faixa" id="erro" role="alert" hidden></p>
+
+  <section class="pagina" id="p-painel">
+    <div class="estados" id="estados"></div>
+    <div class="cartao" id="falta" hidden>
+      <div class="cabeca"><h2>Falta para voar</h2></div>
+      <ul class="tarefas" id="tarefas"></ul>
+    </div>
+    <div class="dupla larga">
+      <div class="cartao">
+        <div class="cabeca"><h2>CDU do comandante</h2><span class="etiqueta" id="fonte-tela">–</span></div>
+        <div class="vidro"><div id="espelho"></div><p id="espelho-aviso"></p></div>
+        <div class="pe-espelho"><span class="selo" data-luz="exec">EXEC</span><span class="selo" data-luz="msg">MSG</span><span class="selo" data-luz="ofst">OFST</span><span class="selo" data-luz="call">CALL</span><span class="selo" data-luz="fail">FAIL</span><small>espelho do avião</small></div>
+      </div>
+      <div class="cartao coluna-qr">
+        <div class="cabeca"><h2>Abrir no aparelho</h2><span class="etiqueta" data-aparelhos>–</span></div>
+        <div class="qr" data-qr></div>
+        <p class="endereco" data-endereco></p>
+        <p class="ajuda">Aponte a câmera do tablet ou do celular. Ele precisa estar no mesmo Wi-Fi deste PC.</p>
+        <button type="button" class="link" data-ir="conectar">Como instalar na tela de início</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pagina" id="p-conectar" hidden>
+    <div class="dupla">
+      <div class="cartao qr-lado">
+        <div class="qr" data-qr></div>
+        <div>
+          <h2>Ler com a câmera</h2>
+          <p class="endereco" data-endereco></p>
+          <p class="ajuda">Código de acesso <b class="mono codigo" id="codigo"></b></p>
+          <div class="botoes"><button type="button" class="btn" data-acao="copiarEndereco" data-ok="Endereço copiado.">Copiar endereço</button><button type="button" class="btn vazio" data-acao="abrirNoPc">Abrir neste PC</button></div>
+        </div>
+      </div>
+      <div class="cartao">
+        <div class="cabeca"><h2>Conectados agora</h2><span class="etiqueta" data-aparelhos>–</span></div>
+        <div id="aparelhos"></div>
+        <label class="campo-linha"><span><b>Rede</b><small>Troque se o aparelho não abrir a página.</small></span><select id="rede" class="campo"></select></label>
+      </div>
+    </div>
+    <div class="dupla">
+      <div class="cartao"><div class="cabeca"><h2>iPad e iPhone</h2></div>
+        <ol class="passos"><li>Leia o QR Code com a <b>Câmera</b> e abra no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li><li>Abra pelo ícone: o painel ocupa a tela inteira e espera o PC sozinho.</li></ol></div>
+      <div class="cartao"><div class="cabeca"><h2>Android</h2></div>
+        <ol class="passos"><li>Leia o QR Code e abra no <b>Chrome</b>.</li><li>No menu do navegador, toque em <b>Adicionar à tela inicial</b>.</li><li>No tablet, o botão <b>Tela cheia</b> esconde as barras do navegador.</li></ol></div>
+    </div>
+  </section>
+
+  <section class="pagina" id="p-pmdg" hidden>
+    <div class="dupla">
+      <div class="cartao">
+        <div class="cabeca"><h2>Transmissão do CDU</h2><span class="etiqueta" id="opcoes-etiqueta">–</span></div>
+        <p class="ajuda">O PMDG só mostra a tela do CDU a outros programas quando esta opção está ligada no arquivo dele. É feito uma vez, com o MSFS fechado.</p>
+        <div id="opcoes"></div>
+        <div class="botoes"><button type="button" class="btn principal" id="ativar" data-acao="ativarOpcoes" data-ok="Transmissão ligada. Pode abrir o MSFS.">Ligar a transmissão</button><button type="button" class="btn vazio" id="escolher">Escolher arquivo</button></div>
+        <p class="nota">Uma cópia de cada arquivo é guardada ao lado do original.</p>
+      </div>
+      <div class="cartao">
+        <div class="cabeca"><h2>Teste das teclas</h2><span class="etiqueta" id="teclas-etiqueta">–</span></div>
+        <p class="ajuda">Existem quatro formas de apertar uma tecla do avião por fora. O teste digita uma letra por vez, vê qual aparece na tela do CDU, apaga e guarda a que funcionou.</p>
+        <ol class="passos"><li>Carregue o PMDG 737 e ligue a energia.</li><li>Deixe a última linha do CDU do comandante vazia.</li><li>Clique em testar e espere até seis segundos.</li></ol>
+        <div class="botoes"><button type="button" class="btn principal" id="testar" data-acao="testarTeclas" data-espera="Testando…" data-ok="Teclas funcionando.">Testar teclas</button></div>
+        <p class="nota" id="testar-nota"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pagina" id="p-config" hidden>
+    <div class="dupla">
+      <div class="cartao">
+        <div class="cabeca"><h2>Aplicativo</h2></div>
+        <label class="chave"><span><b>Iniciar com o Windows</b><small>Abre escondido na bandeja, pronto para o próximo voo.</small></span><input type="checkbox" data-pref="iniciarComWindows"><i></i></label>
+        <label class="chave"><span><b>Modo demonstração</b><small>Usa um CDU de mentira, sem simulador, para experimentar o painel.</small></span><input type="checkbox" data-pref="demo"><i></i></label>
+        <p class="nota">Fechar a janela mantém o CDU 738 ligado na bandeja, perto do relógio.</p>
+      </div>
+      <div class="cartao">
+        <div class="cabeca"><h2>Rede</h2></div>
+        <form class="campo-linha" id="form-porta"><span><b>Porta</b><small>Mude só se outro programa usar esta. O atalho do aparelho precisa ser refeito.</small></span><input class="campo mono" id="porta" type="number" min="1024" max="65535" aria-label="Porta"><button class="btn">Salvar</button></form>
+        <div class="campo-linha"><span><b>Código de acesso</b><small>Um código novo desconecta todos os aparelhos.</small></span><button type="button" class="btn" data-acao="novoCodigo" data-confirmar="Trocar mesmo?" data-ok="Código trocado. Leia o QR Code de novo.">Trocar código</button></div>
+      </div>
+    </div>
+    <div class="cartao sobre"><div class="logo grande">738</div><div><b>CDU 738 <span class="versao" id="versao"></span></b><small id="pasta"></small><small>Projeto pessoal, sem vínculo com PMDG, Boeing ou Microsoft. Só para simulação.</small></div><div class="botoes"><button type="button" class="btn" data-acao="copiarDiagnostico" data-ok="Diagnóstico copiado.">Copiar diagnóstico</button><button type="button" class="btn vazio" data-acao="abrirPasta">Abrir pasta</button></div></div>
+    <div class="cartao sobre"><div><b>Atualização</b><small id="atualizacao">Procura sozinho no GitHub.</small></div><div class="botoes"><button type="button" class="btn" id="atualizar" data-acao="procurarAtualizacao">Procurar atualização</button></div></div>
+  </section>
+</main>
+<div class="recado" id="recado" role="status" hidden></div>
+<script type="module" src="desktop.js"></script>
+</body>
+</html>

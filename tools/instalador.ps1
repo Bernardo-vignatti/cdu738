@@ -20,12 +20,13 @@ public static class Jan {
   public struct RECT { public int L, T, R, B; }
   public static string Texto(IntPtr h) { var s = new StringBuilder(2000); GetWindowText(h, s, 2000); return s.ToString(); }
   public static string Classe(IntPtr h) { var s = new StringBuilder(200); GetClassName(h, s, 200); return s.ToString(); }
+  public static string Tudo(IntPtr p) { var s = new StringBuilder(); EnumChildWindows(p, (h, l) => { if (IsWindowVisible(h)) s.AppendLine(Classe(h) + ": " + Texto(h)); return true; }, IntPtr.Zero); return s.ToString(); }
   public static IntPtr Achar(string titulo) { IntPtr a = IntPtr.Zero; EnumWindows((h, l) => { if (IsWindowVisible(h) && Classe(h) == "#32770" && Texto(h).Contains(titulo)) { a = h; return false; } return true; }, IntPtr.Zero); return a; }
   public static IntPtr Filho(IntPtr p, string texto) { IntPtr a = IntPtr.Zero; EnumChildWindows(p, (h, l) => { if (IsWindowVisible(h) && Texto(h).Contains(texto)) { a = h; return false; } return true; }, IntPtr.Zero); return a; }
 }
 '@
 New-Item -ItemType Directory -Force $Pasta | Out-Null
-function Esperar($oQue, $f) { foreach ($i in 1..240) { $r = & $f; if ($r) { return $r }; Start-Sleep -Milliseconds 500 }; throw "Nao apareceu: $oQue" }
+function Esperar($oQue, $f) { foreach ($i in 1..120) { $r = & $f; if ($r) { return $r }; Start-Sleep -Milliseconds 500 }; if ($jan) { Foto 'falha'; Write-Host ([Jan]::Tudo($jan)) }; throw "Nao apareceu: $oQue" }
 function Clicar($h) { [Jan]::PostMessage($h, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
 function Foto($nome) {
   [Jan]::SetForegroundWindow($jan) | Out-Null; Start-Sleep -Milliseconds 700
@@ -34,11 +35,14 @@ function Foto($nome) {
   [Drawing.Graphics]::FromImage($b).CopyFromScreen($r.L, $r.T, 0, 0, $b.Size)
   $b.Save((Join-Path (Resolve-Path $Pasta) "$nome.png"))
   Write-Host "ok pagina $nome"
+  # Tambem no registro, para ver sem baixar o artefato.
+  $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Png)
+  Write-Host "::group::foto $nome"; Write-Host ("FOTO $nome " + [Convert]::ToBase64String($m.ToArray())); Write-Host '::endgroup::'
 }
 $p = Start-Process $Setup -PassThru
 $jan = Esperar 'a janela do instalador' { $h = [Jan]::Achar('CDU 738'); if ($h -ne [IntPtr]::Zero) { $h } }
 $paginas = @(
-  @('1-boas-vindas', 'This wizard'), @('2-licenca', 'Agree'), @('3-pasta', 'Program Files'), @('4-opcoes', 'desktop shortcut')
+  @('1-boas-vindas', 'This wizard'), @('2-licenca', 'Agree'), @('3-pasta', 'Choose Install Location'), @('4-opcoes', 'desktop shortcut')
 )
 foreach ($pg in $paginas) {
   Esperar $pg[0] { [Jan]::Filho($jan, $pg[1]) -ne [IntPtr]::Zero } | Out-Null

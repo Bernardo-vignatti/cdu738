@@ -38,15 +38,15 @@ function Foto($nome) {
 $p = Start-Process $Setup -PassThru
 $jan = Esperar 'a janela do instalador' { $h = [Jan]::Achar('CDU 738'); if ($h -ne [IntPtr]::Zero) { $h } }
 $paginas = @(
-  @('1-boas-vindas', 'Este assistente'), @('2-licenca', 'Aceito'), @('3-pasta', 'Program Files'), @('4-opcoes', 'atalho na')
+  @('1-boas-vindas', 'This wizard'), @('2-licenca', 'Agree'), @('3-pasta', 'Program Files'), @('4-opcoes', 'desktop shortcut')
 )
 foreach ($pg in $paginas) {
   Esperar $pg[0] { [Jan]::Filho($jan, $pg[1]) -ne [IntPtr]::Zero } | Out-Null
-  if ($pg[0] -eq '4-opcoes') { Foto $pg[0]; Clicar ([Jan]::Filho($jan, 'atalho na')); Start-Sleep -Milliseconds 300 } else { Foto $pg[0] }
+  if ($pg[0] -eq '4-opcoes') { Foto $pg[0]; Clicar ([Jan]::Filho($jan, 'desktop shortcut')); Start-Sleep -Milliseconds 300 } else { Foto $pg[0] }
   Clicar ([Jan]::GetDlgItem($jan, 1))
 }
 Start-Sleep 1; Foto '5-instalando'
-Esperar 'o final' { [Jan]::Filho($jan, 'Tudo pronto') -ne [IntPtr]::Zero } | Out-Null
+Esperar 'o final' { [Jan]::Filho($jan, 'Ready to fly') -ne [IntPtr]::Zero } | Out-Null
 Foto '6-final'
 if (!(Test-Path "$env:ProgramFiles\CDU 738\CDU 738.exe")) { throw 'O app nao foi instalado' }
 if ((Test-Path "$env:PUBLIC\Desktop\CDU 738.lnk") -or (Test-Path "$env:USERPROFILE\Desktop\CDU 738.lnk")) { throw 'Criou o atalho que a pessoa desmarcou' }

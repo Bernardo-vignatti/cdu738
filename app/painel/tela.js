@@ -16,6 +16,6 @@ export function criarTela(alvo) {
       if (el.textContent !== s) el.textContent = s;
       if (el.className !== classe) el.className = classe;
     });
-    alvo.setAttribute('aria-label', ligado ? 'Tela do CDU: ' + linhas.map(l => l.map(c => c.s).join('').trim()).filter(Boolean).join('; ') : 'Tela do CDU desligada');
+    alvo.setAttribute('aria-label', ligado ? 'CDU screen: ' + linhas.map(l => l.map(c => c.s).join('').trim()).filter(Boolean).join('; ') : 'CDU screen off');
   };
 }

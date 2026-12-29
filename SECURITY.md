@@ -1,15 +1,15 @@
-# Segurança
+# Security
 
-## Modelo
+## Model
 
-O CDU 738 abre uma porta (7380) na rede local para entregar o painel. Não tem contas nem analytics. A única conexão com a internet é a consulta de versões novas no GitHub.
+CDU 738 opens one port (7380) on your local network to serve the panel. It has no accounts and no analytics. Its only internet connection is the check for new versions on GitHub.
 
-- Sem o código de acesso, o PC não envia a tela nem aceita teclas. Trocar o código desconecta todos os aparelhos.
-- O WebSocket só aceita a página servida pelo próprio PC, para outros sites abertos no navegador não apertarem teclas.
-- Pela rede só dá para ver a tela e apertar teclas do CDU. Configurações e arquivos ficam só na janela do PC.
-- O instalador libera o app no firewall apenas em redes privadas.
-- A conexão não é criptografada: quem consegue espiar o seu Wi-Fi vê o tráfego. Não exponha a porta à internet.
+- Without the access code, the PC sends no screen and accepts no keys. Changing the code disconnects every device.
+- The WebSocket only accepts the page served by the PC itself, so other sites open in the browser can't press keys.
+- Over the network you can only see the screen and press CDU keys. Settings and files are only reachable from the PC window.
+- The installer allows the app in the firewall on private networks only.
+- The connection is not encrypted: anyone able to snoop on your Wi-Fi can see the traffic. Don't expose the port to the internet.
 
-## Relatar um problema
+## Reporting a problem
 
-Abra uma *issue* sem detalhes exploráveis pedindo um contato privado, ou use o [relato privado de vulnerabilidades](https://github.com/Bernardo-vignatti/cdu738/security/advisories/new) do GitHub.
+Open an issue without exploitable details asking for a private contact, or use GitHub's [private vulnerability reporting](https://github.com/Bernardo-vignatti/cdu738/security/advisories/new).

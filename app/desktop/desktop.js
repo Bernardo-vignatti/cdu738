@@ -46,10 +46,10 @@ document.addEventListener('click', async e => {
 
 // ------------------------------------------------------------ paginas
 const PAGINAS = {
-  painel: ['Painel', 'Do avião para a sua mão, num lugar só.'],
-  conectar: ['Tablet e celular', 'Leia o código uma vez e o aparelho lembra.'],
-  pmdg: ['PMDG 737', 'Duas preparações, feitas uma vez.'],
-  config: ['Configurações', 'O aplicativo, a rede e as atualizações.'],
+  painel: ['Dashboard', 'From the aircraft to your hand, in one place.'],
+  conectar: ['Tablet and phone', 'Scan the code once and your device remembers it.'],
+  pmdg: ['PMDG 737', 'Two steps, done once.'],
+  config: ['Settings', 'The application, the network and updates.'],
 };
 function irPara(p) {
   for (const id of Object.keys(PAGINAS)) $('#p-' + id).hidden = id !== p;
@@ -65,17 +65,17 @@ const ICONES = {
   cdu: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><rect x="7" y="5.5" width="10" height="6" rx="1"/><path d="M8 15h.01M12 15h.01M16 15h.01M8 18.3h.01M12 18.3h.01M16 18.3h.01"/>',
   aparelho: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
 };
-const quantos = n => n === 0 ? 'nenhum' : n === 1 ? '1 aparelho' : `${n} aparelhos`;
+const quantos = n => n === 0 ? 'none' : n === 1 ? '1 device' : `${n} devices`;
 
 function mostrar(novo) {
   r = novo;
   const pronto = r.situacao === 'pronto', msfs = r.situacao !== 'procurando', n = r.aparelhos.length;
   const semRede = !r.redes.length;
   const estados = [
-    ['servidor', 'Servidor', r.erro ? 'vermelho' : semRede ? 'ambar' : 'verde', r.erro ? 'parado' : semRede ? 'sem rede' : `no ar, porta ${r.porta}`],
-    ['msfs', 'MSFS', r.demo ? 'ambar' : msfs ? 'verde' : '', r.demo ? 'demonstração' : msfs ? 'conectado' : 'esperando abrir'],
-    ['cdu', 'CDU', pronto ? (r.demo ? 'ambar' : 'verde') : msfs ? 'ambar' : '', pronto ? (r.demo ? 'dados fictícios' : 'recebendo a tela') : msfs ? 'carregue o PMDG 737' : 'esperando o MSFS'],
-    ['aparelho', 'Aparelhos', n ? 'verde' : '', n ? r.aparelhos.join(', ') : 'nenhum conectado'],
+    ['servidor', 'Server', r.erro ? 'vermelho' : semRede ? 'ambar' : 'verde', r.erro ? 'stopped' : semRede ? 'no network' : `running on port ${r.porta}`],
+    ['msfs', 'MSFS', r.demo ? 'ambar' : msfs ? 'verde' : '', r.demo ? 'demo' : msfs ? 'connected' : 'waiting for it to open'],
+    ['cdu', 'CDU', pronto ? (r.demo ? 'ambar' : 'verde') : msfs ? 'ambar' : '', pronto ? (r.demo ? 'made-up data' : 'receiving the screen') : msfs ? 'load the PMDG 737' : 'waiting for MSFS'],
+    ['aparelho', 'Devices', n ? 'verde' : '', n ? r.aparelhos.join(', ') : 'none connected'],
   ];
   $('#estados').replaceChildren(...estados.map(([icone, nome, cor, texto]) => {
     const e = criar('div', { className: `cartao estado ${cor}` });
@@ -86,20 +86,20 @@ function mostrar(novo) {
 
   $('#erro').hidden = !r.erro;
   $('#erro').textContent = r.erro;
-  const [cor, texto] = r.erro ? ['vermelho', 'Precisa de atenção'] : r.demo ? ['ambar', 'Modo demonstração'] : pronto ? ['verde', 'Ligado ao simulador'] : msfs ? ['ambar', 'Esperando o CDU'] : ['', 'Esperando o MSFS'];
+  const [cor, texto] = r.erro ? ['vermelho', 'Needs attention'] : r.demo ? ['ambar', 'Demo mode'] : pronto ? ['verde', 'Connected to the simulator'] : msfs ? ['ambar', 'Waiting for the CDU'] : ['', 'Waiting for MSFS'];
   $('#lado-luz').className = 'luz ' + cor;
   $('#lado-texto').textContent = texto;
 
-  $('#fonte-tela').textContent = r.demo ? 'demonstração' : pronto ? 'ao vivo' : 'sem sinal';
+  $('#fonte-tela').textContent = r.demo ? 'demo' : pronto ? 'live' : 'no signal';
   $('#fonte-tela').className = 'etiqueta ' + (r.demo ? 'ambar' : pronto ? 'verde' : '');
   $('#espelho-aviso').hidden = pronto;
-  $('#espelho-aviso').textContent = msfs ? 'O MSFS está aberto. Carregue o PMDG 737 para ver a tela.' : 'A tela aparece aqui quando o MSFS abrir com o PMDG 737.';
+  $('#espelho-aviso').textContent = msfs ? 'MSFS is open. Load the PMDG 737 to see the screen.' : 'The screen shows up here when MSFS opens with the PMDG 737.';
 
   $$('[data-qr]').forEach(e => { if (e.dataset.para !== r.ligacao) { e.innerHTML = r.qr; e.dataset.para = r.ligacao; } }); // SVG gerado aqui no PC
-  $$('[data-endereco]').forEach(e => { e.textContent = r.endereco || (r.erro ? 'Servidor parado' : 'Conecte este PC a uma rede'); });
+  $$('[data-endereco]').forEach(e => { e.textContent = r.endereco || (r.erro ? 'Server stopped' : 'Connect this PC to a network'); });
   $$('[data-aparelhos]').forEach(e => { e.textContent = quantos(n); e.className = 'etiqueta ' + (n ? 'verde' : ''); });
   $('#codigo').textContent = r.codigo;
-  $('#aparelhos').replaceChildren(...(n ? r.aparelhos.map(t => criar('div', { className: 'aparelho' }, criar('i', { className: 'luz verde' }), criar('span', { textContent: t }))) : [criar('p', { className: 'vazio-texto', textContent: 'Nenhum aparelho ainda. Leia o QR Code ao lado.' })]));
+  $('#aparelhos').replaceChildren(...(n ? r.aparelhos.map(t => criar('div', { className: 'aparelho' }, criar('i', { className: 'luz verde' }), criar('span', { textContent: t }))) : [criar('p', { className: 'vazio-texto', textContent: 'No devices yet. Scan the QR code.' })]));
   if (document.activeElement !== $('#rede')) {
     $('#rede').replaceChildren(...r.redes.map(x => criar('option', { value: x.nome, textContent: `${x.nome} · ${x.ip}` })));
     $('#rede').value = r.rede;
@@ -111,7 +111,7 @@ function mostrar(novo) {
   $$('[data-pref]').forEach(e => { e.checked = r[e.dataset.pref]; });
   if (document.activeElement !== $('#porta')) $('#porta').value = r.porta;
   $('#versao').textContent = r.versao;
-  $('#pasta').textContent = 'Configurações e registro em ' + r.pasta;
+  $('#pasta').textContent = 'Settings and log in ' + r.pasta;
   mostrarAtualizacao(r.atualizacao);
 }
 
@@ -124,25 +124,25 @@ const situacaoOpcoes = () => {
 function mostrarPmdg() {
   const s = situacaoOpcoes();
   const { arquivos, semArquivo } = r.opcoes;
-  $('#opcoes-etiqueta').textContent = { falta: 'falta ligar', pronta: 'ligada', 'sem-arquivo': 'abra o avião uma vez', nada: 'não encontrado' }[s];
+  $('#opcoes-etiqueta').textContent = { falta: 'off', pronta: 'on', 'sem-arquivo': 'load the aircraft once', nada: 'not found' }[s];
   $('#opcoes-etiqueta').className = 'etiqueta ' + (s === 'pronta' ? 'verde' : 'ambar');
   const linha = (cor, nome, texto) => criar('div', { className: 'arquivo' }, criar('i', { className: 'luz ' + cor }), criar('span', {}, criar('b', { textContent: nome }), criar('small', { textContent: texto })));
   $('#opcoes').replaceChildren(
-    ...arquivos.map(a => linha(a.pronto ? 'verde' : 'ambar', a.aviao, a.pronto ? 'Transmissão ligada' : a.arquivo)),
-    ...semArquivo.map(a => linha('', a, 'Ainda sem arquivo de opções. Carregue esse avião uma vez no MSFS e feche o jogo.')),
-    ...(s === 'nada' ? [criar('p', { className: 'vazio-texto', textContent: 'Não achei o PMDG 737 nas pastas padrão do MSFS 2020. Se ele está em outro lugar, escolha o arquivo que termina com Options.ini, na pasta work do avião.' })] : []),
+    ...arquivos.map(a => linha(a.pronto ? 'verde' : 'ambar', a.aviao, a.pronto ? 'Broadcast is on' : a.arquivo)),
+    ...semArquivo.map(a => linha('', a, 'No options file yet. Load this aircraft once in MSFS, then close the simulator.')),
+    ...(s === 'nada' ? [criar('p', { className: 'vazio-texto', textContent: 'The PMDG 737 was not found in the default MSFS 2020 folders. If it is somewhere else, choose the file ending in Options.ini, in the work folder of the aircraft.' })] : []),
   );
   $('#ativar').disabled = s !== 'falta';
-  $('#teclas-etiqueta').textContent = r.teclasTestadas ? 'funcionando' : 'não testado';
+  $('#teclas-etiqueta').textContent = r.teclasTestadas ? 'working' : 'not tested';
   $('#teclas-etiqueta').className = 'etiqueta ' + (r.teclasTestadas ? 'verde' : 'ambar');
   $('#testar').disabled = r.demo || r.situacao !== 'pronto';
-  $('#testar-nota').textContent = r.demo ? 'Desligue o modo demonstração para testar no avião.' : r.situacao !== 'pronto' ? 'O botão libera quando a tela do CDU estiver chegando.' : '';
+  $('#testar-nota').textContent = r.demo ? 'Turn off demo mode to test on the aircraft.' : r.situacao !== 'pronto' ? 'Available once the CDU screen is coming through.' : '';
 }
 function mostrarTarefas() {
   const t = [];
-  if (situacaoOpcoes() !== 'pronta') t.push(['Ligar a transmissão do CDU', 'Uma vez só, com o MSFS fechado.', 'pmdg', 'Resolver']);
-  if (!r.teclasTestadas) t.push(['Testar as teclas', 'Uma vez só, com o PMDG 737 carregado e ligado.', 'pmdg', 'Ver como']);
-  if (r.demo) t.push(['Desligar o modo demonstração', 'Enquanto ele está ligado, o painel não fala com o avião.', 'config', 'Abrir']);
+  if (situacaoOpcoes() !== 'pronta') t.push(['Turn on the CDU broadcast', 'Just once, with MSFS closed.', 'pmdg', 'Set up']);
+  if (!r.teclasTestadas) t.push(['Test the keys', 'Just once, with the PMDG 737 loaded and powered.', 'pmdg', 'See how']);
+  if (r.demo) t.push(['Turn off demo mode', 'While it is on, the panel does not talk to the aircraft.', 'config', 'Open']);
   $('#falta').hidden = !t.length;
   $('#tarefas').replaceChildren(...t.map(([nome, texto, pagina, rotulo]) => {
     const b = criar('button', { type: 'button', className: 'btn', textContent: rotulo });
@@ -154,8 +154,8 @@ function mostrarAtualizacao(a) {
   const nova = a.fase === 'disponivel';
   $('#nova').hidden = !nova;
   $('#nova-v').textContent = a.versao;
-  $('#atualizacao').textContent = { parado: 'Procura sozinho no GitHub.', procurando: 'Procurando…', 'em-dia': 'Você já tem a versão mais nova.', disponivel: `A versão ${a.versao} está pronta para instalar.`, baixando: `Baixando… ${a.progresso}%`, erro: 'Não consegui consultar o GitHub.' }[a.fase];
-  $('#atualizar').textContent = nova ? 'Instalar e reabrir' : 'Procurar atualização';
+  $('#atualizacao').textContent = { parado: 'Checks GitHub by itself.', procurando: 'Checking…', 'em-dia': 'You have the latest version.', disponivel: `Version ${a.versao} is ready to install.`, baixando: `Downloading… ${a.progresso}%`, erro: 'Could not reach GitHub.' }[a.fase];
+  $('#atualizar').textContent = nova ? 'Install and reopen' : 'Check for updates';
   $('#atualizar').dataset.acao = nova ? 'instalarAtualizacao' : 'procurarAtualizacao';
   $('#atualizar').disabled = ['procurando', 'baixando'].includes(a.fase);
 }
@@ -166,11 +166,11 @@ $('#rede').addEventListener('change', e => { agir('definir', { rede: e.target.va
 $('#form-porta').addEventListener('submit', async e => {
   e.preventDefault();
   const porta = Number($('#porta').value);
-  if (!Number.isInteger(porta) || porta < 1024 || porta > 65535) return recado('Use uma porta entre 1024 e 65535.', true);
+  if (!Number.isInteger(porta) || porta < 1024 || porta > 65535) return recado('Use a port between 1024 and 65535.', true);
   $('#porta').blur();
-  await agir('definir', { porta }, 'Porta salva.');
+  await agir('definir', { porta }, 'Port saved.');
 });
-$('#escolher').addEventListener('click', async () => { const { volta } = await agir('escolherOpcoes'); if (volta) recado('Transmissão ligada nesse arquivo.'); });
+$('#escolher').addEventListener('click', async () => { const { volta } = await agir('escolherOpcoes'); if (volta) recado('Broadcast is on in that file.'); });
 
 const relogio = () => { $('#utc').textContent = new Date().toISOString().slice(11, 19); };
 relogio();

@@ -30,7 +30,7 @@ export class Config {
   }
   definir(mudancas) {
     for (const [k, v] of Object.entries(mudancas)) {
-      if (!valido(k, v)) throw new Error(`Valor inválido para ${k}`);
+      if (!valido(k, v)) throw new Error(`Invalid value for ${k}`);
       this.valores[k] = v;
     }
     // Grava ao lado e troca, para uma queda de energia nao estragar o arquivo.

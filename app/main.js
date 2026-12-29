@@ -34,8 +34,8 @@ async function comecar() {
   try { if (statSync(log).size > 1e6) renameSync(log, log + '.antigo'); } catch {}
   nucleo = new Nucleo({ arquivo: path.join(dados, 'config.json') });
   nucleo.on('registro', l => { try { appendFileSync(log, `${l.quando} ${l.texto}\n`); } catch {} });
-  process.on('uncaughtException', e => nucleo.anotar(`Erro: ${e.stack ?? e}`));
-  process.on('unhandledRejection', e => nucleo.anotar(`Erro: ${e?.stack ?? e}`));
+  process.on('uncaughtException', e => nucleo.anotar(`Error: ${e.stack ?? e}`));
+  process.on('unhandledRejection', e => nucleo.anotar(`Error: ${e?.stack ?? e}`));
 
   if (process.argv.includes('--demo')) nucleo.config.definir({ demo: true });
   aplicarInicio();
@@ -72,7 +72,7 @@ function aplicarInicio() {
 }
 
 async function verOpcoes() {
-  try { opcoes = await procurar(); } catch (e) { nucleo.anotar(`Opcoes do PMDG: ${e.message}`); }
+  try { opcoes = await procurar(); } catch (e) { nucleo.anotar(`PMDG options: ${e.message}`); }
   enviarResumo();
 }
 
@@ -100,7 +100,7 @@ function abrir() {
     janela.hide();
     if (!nucleo.config.valores.avisouSegundoPlano) {
       nucleo.config.definir({ avisouSegundoPlano: true });
-      if (Notification.isSupported()) new Notification({ title: 'O CDU 738 continua ligado', body: 'Ele fica na bandeja, perto do relógio. Para fechar de vez, use Sair no menu do ícone.' }).show();
+      if (Notification.isSupported()) new Notification({ title: 'CDU 738 is still running', body: 'It stays in the tray, near the clock. To close it for good, use Quit in the icon menu.' }).show();
     }
   });
   janela.on('closed', () => { janela = null; });
@@ -144,33 +144,33 @@ function criarBandeja() {
 let menuAtual = '';
 function atualizarBandeja(r) {
   if (!bandeja || bandeja.isDestroyed()) return;
-  const situacao = r.erro ? 'Precisa de atenção' : r.demo ? 'Modo demonstração' : { procurando: 'Esperando o MSFS', 'sem-cdu': 'Esperando o CDU', pronto: 'Ligado ao simulador' }[r.situacao];
+  const situacao = r.erro ? 'Needs attention' : r.demo ? 'Demo mode' : { procurando: 'Waiting for MSFS', 'sem-cdu': 'Waiting for the CDU', pronto: 'Connected to the simulator' }[r.situacao];
   const n = r.aparelhos.length;
-  const aparelhos = n === 0 ? 'Nenhum aparelho conectado' : n === 1 ? '1 aparelho conectado' : `${n} aparelhos conectados`;
+  const aparelhos = n === 0 ? 'No devices connected' : n === 1 ? '1 device connected' : `${n} devices connected`;
   if (menuAtual === situacao + aparelhos + r.demo) return; // refazer o menu fecharia ele na cara do usuario
   menuAtual = situacao + aparelhos + r.demo;
   bandeja.setToolTip(`${NOME}: ${situacao}`);
   bandeja.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Abrir o CDU 738', click: abrir },
+    { label: 'Open CDU 738', click: abrir },
     { type: 'separator' },
     { label: situacao, enabled: false },
     { label: aparelhos, enabled: false },
     { type: 'separator' },
-    { label: 'Modo demonstração', type: 'checkbox', checked: r.demo, click: () => nucleo.definir({ demo: !r.demo }) },
-    { label: 'Sair', click: () => app.quit() },
+    { label: 'Demo mode', type: 'checkbox', checked: r.demo, click: () => nucleo.definir({ demo: !r.demo }) },
+    { label: 'Quit', click: () => app.quit() },
   ]));
 }
 
 // ------------------------------------------------------------ acoes da janela
 
 const EDITAVEIS = ['porta', 'rede', 'demo', 'iniciarComWindows'];
-const fecharMsfs = async () => { if (await msfsAberto()) throw new Error('Feche o MSFS primeiro. Ele grava por cima deste arquivo ao fechar.'); };
+const fecharMsfs = async () => { if (await msfsAberto()) throw new Error('Close MSFS first. It writes over this file when it closes.'); };
 
 const ACOES = {
   resumo,
   espelho: () => enviarEspelho(),
   async definir(mudancas) {
-    if (!mudancas || typeof mudancas !== 'object' || Object.keys(mudancas).some(k => !EDITAVEIS.includes(k))) throw new Error('Preferência desconhecida.');
+    if (!mudancas || typeof mudancas !== 'object' || Object.keys(mudancas).some(k => !EDITAVEIS.includes(k))) throw new Error('Unknown setting.');
     await nucleo.definir(mudancas);
     if ('iniciarComWindows' in mudancas) aplicarInicio();
   },
@@ -179,13 +179,13 @@ const ACOES = {
   verOpcoes,
   async ativarOpcoes() {
     await fecharMsfs();
-    for (const { arquivo, pronto } of opcoes.arquivos) if (!pronto && await ativarArquivo(arquivo)) nucleo.anotar(`Transmissao ativada em ${path.basename(arquivo)}`);
+    for (const { arquivo, pronto } of opcoes.arquivos) if (!pronto && await ativarArquivo(arquivo)) nucleo.anotar(`Broadcast turned on in ${path.basename(arquivo)}`);
     await verOpcoes();
   },
   async escolherOpcoes() {
-    const r = await dialog.showOpenDialog(janela, { title: 'Escolha o arquivo de opções do PMDG 737', properties: ['openFile'], filters: [{ name: 'Opções do PMDG', extensions: ['ini'] }] });
+    const r = await dialog.showOpenDialog(janela, { title: 'Choose the PMDG 737 options file', properties: ['openFile'], filters: [{ name: 'PMDG options', extensions: ['ini'] }] });
     if (r.canceled) return false;
-    if (!/options\.ini$/i.test(r.filePaths[0])) throw new Error('Escolha o arquivo que termina com Options.ini, na pasta work do avião.');
+    if (!/options\.ini$/i.test(r.filePaths[0])) throw new Error('Choose the file ending in Options.ini, in the work folder of the aircraft.');
     await fecharMsfs();
     await ativarArquivo(r.filePaths[0]);
     await verOpcoes();
@@ -198,7 +198,7 @@ const ACOES = {
   copiarDiagnostico() {
     const { codigo, ligacao, ...r } = nucleo.resumo(); // o codigo de acesso fica de fora
     clipboard.writeText([`CDU 738 ${app.getVersion()} · ${process.platform} ${process.getSystemVersion()}`, JSON.stringify(r),
-      'Opcoes: ' + (opcoes.arquivos.map(a => `${a.aviao}/${path.basename(a.arquivo)}=${a.pronto ? 'pronto' : 'falta'}`).join(', ') || 'nenhuma'),
+      'Options: ' + (opcoes.arquivos.map(a => `${a.aviao}/${path.basename(a.arquivo)}=${a.pronto ? 'on' : 'off'}`).join(', ') || 'none'),
       ...nucleo.registro.slice(-60).map(l => `${l.quando} ${l.texto}`)].join('\n'));
   },
   procurarAtualizacao: () => atualizacao.procurar(),
@@ -207,7 +207,7 @@ const ACOES = {
 };
 
 ipcMain.handle('acao', async (evento, nome, valor) => {
-  if (!evento.senderFrame?.url.startsWith('cdu://app/') || !Object.hasOwn(ACOES, nome)) return { erro: 'Ação desconhecida.' };
+  if (!evento.senderFrame?.url.startsWith('cdu://app/') || !Object.hasOwn(ACOES, nome)) return { erro: 'Unknown action.' };
   try { return { valor: await ACOES[nome](valor) }; }
   catch (e) { nucleo.anotar(`${nome}: ${e.message}`); return { erro: e.message }; }
 });

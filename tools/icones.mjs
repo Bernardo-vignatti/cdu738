@@ -73,6 +73,6 @@ await writeFile('assets/installerSidebar.bmp', await bmp(164, 314, `<style>
   .t b{color:#ff7af5}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:16px}
   i{font-style:normal;height:25px;border-radius:4px;background:linear-gradient(#3b3a38,#1c1b1a);box-shadow:0 0 0 1px #191817;display:grid;place-items:center;font-size:11px}
   h1{font-size:21px;margin-top:19px}p{font-size:10px;margin-top:3px;color:#e4dfd4}</style>
-  <div class=t>ACT RTE LEGS<br><b>SBGR</b><br>SBRJ<br>SBSP<br><span style="float:right">ACTIVATE&gt;</span></div><div class=g>${teclas}</div><h1>CDU 738</h1><p>o FMC na sua mão</p>`));
+  <div class=t>ACT RTE LEGS<br><b>SBGR</b><br>SBRJ<br>SBSP<br><span style="float:right">ACTIVATE&gt;</span></div><div class=g>${teclas}</div><h1>CDU 738</h1><p>the FMC in your hand</p>`));
 await writeFile('assets/installerHeader.bmp', await bmp(150, 57, `<body style="background:#fff"><div style="position:absolute;right:9px;top:6px;width:45px">${svg(14, false)}</div>`));
 await navegador.close();

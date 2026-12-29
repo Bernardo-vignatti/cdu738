@@ -46,7 +46,7 @@ await pc.waitForSelector('#nova:visible', { timeout: 40000 });
 assert.equal((await pc.textContent('#nova-v')).trim(), version);
 console.log('ok o app avisa que existe a', version);
 await pc.click('#nova');
-await pc.click('#atualizar:has-text("Instalar e reabrir")', { noWaitAfter: true });
+await pc.click('#atualizar[data-acao=instalarAtualizacao]', { noWaitAfter: true });
 for (let i = 0; i < 90 && !(instalada().startsWith(version) && aberto()); i++) await pausa(1000);
 assert.ok(instalada().startsWith(version), `ficou na ${instalada()}`);
 assert.ok(aberto(), 'o app nao reabriu');

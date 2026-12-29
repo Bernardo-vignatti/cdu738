@@ -22,7 +22,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Instala o app
+      # Clica pelas paginas como uma pessoa e fotografa cada uma.
+      - name: Passa pelo instalador
+        shell: pwsh
+        run: ./tools/instalador.ps1 (Get-ChildItem dist/CDU-738-Setup-*.exe) fotos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-do-instalador
+          path: fotos
+      - name: Instala o app em silencio
         shell: pwsh
         run: |
           Start-Process (Get-ChildItem dist/CDU-738-Setup-*.exe) -ArgumentList '/S' -Wait
@@ -39,6 +48,10 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           node tests/voo.e2e.mjs $exe
           if ($LASTEXITCODE) { exit 1 }
+      - name: Atualiza a versao publicada para esta
+        run: node tests/atualizacao.e2e.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Desinstala
         shell: pwsh
         run: |
@@ -61,13 +74,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: instalador
           path: dist
       # A release pode ja existir, se a tag nasceu pela pagina de releases do GitHub.
       - run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "CDU 738 $GITHUB_REF_NAME" --generate-notes
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "CDU 738 $GITHUB_REF_NAME" --notes-file "docs/versoes/$GITHUB_REF_NAME.md"
           gh release upload "$GITHUB_REF_NAME" dist/*.exe dist/*.blockmap dist/latest.yml --clobber
         env:
           GH_TOKEN: ${{ github.token }}

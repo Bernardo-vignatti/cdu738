@@ -36,9 +36,11 @@ Irmão do COM Radio (`ivao-com-radio`): mesma linguagem visual e mesma organiza�
 
 - `npm test`: núcleo, sem Electron. Inclui `tests/msfs-falso.mjs`, um simulador que fala o protocolo do SimConnect byte a byte.
 - `tests/app.e2e.mjs` e `tests/voo.e2e.mjs`: o app inteiro com um navegador de celular. Aceitam o caminho do app instalado; é assim que o GitHub Actions testa o instalador no Windows.
+- `tools/instalador.ps1`: clica pelas páginas do instalador e fotografa cada uma.
+- `tests/atualizacao.e2e.mjs`: instala a última versão publicada e atualiza para a nova pelo botão do app. Os dois só rodam no Windows do GitHub Actions.
 
 ## Convenções
 
 Código em português; comentários sem acento; textos da interface com acento. Sem framework e sem build no front. `README.md` em inglês e `README.pt-BR.md` iguais: mudou um, muda o outro. Os prints saem de `npm run prints`.
 
-A versão mora no `package.json`. Para publicar: mude a versão, faça o commit e envie a tag `v<versão>`.
+A versão mora no `package.json`. Para publicar: mude a versão, escreva `docs/versoes/v<versão>.md`, faça o commit e crie a tag `v<versão>`. O GitHub testa e anexa o instalador.

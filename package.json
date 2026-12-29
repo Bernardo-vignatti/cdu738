@@ -1,7 +1,7 @@
 {
   "name": "cdu738",
   "productName": "CDU 738",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "CDU 738 — o CDU do PMDG 737-800 no tablet e no celular, para o MSFS 2020",
   "author": "Bernardo Vignatti",
@@ -57,7 +57,7 @@
       "artifactName": "CDU-738-Setup-${version}.${ext}",
       "oneClick": false,
       "perMachine": true,
-      "allowToChangeInstallationDirectory": false,
+      "allowToChangeInstallationDirectory": true,
       "installerLanguages": [
         "pt_BR"
       ],
@@ -65,7 +65,11 @@
       "license": "LICENSE",
       "include": "assets/installer.nsh",
       "shortcutName": "CDU 738",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerSidebar": "assets/installerSidebar.bmp",
+      "uninstallerSidebar": "assets/installerSidebar.bmp",
+      "installerHeader": "assets/installerHeader.bmp",
+      "installerIcon": "assets/icon.ico"
     },
     "publish": {
       "provider": "github",

@@ -6,7 +6,8 @@
   Var CduCaixa
 
   !define MUI_FINISHPAGE_TITLE "Ready to fly"
-  !define MUI_FINISHPAGE_TEXT "Next steps, done only once:$\r$\n$\r$\n1. With MSFS closed, turn on the broadcast in the PMDG 737 page.$\r$\n$\r$\n2. Scan the QR code with your tablet or phone.$\r$\n$\r$\n3. Load the aircraft and click Test keys."
+  !define MUI_FINISHPAGE_TEXT "Next steps, done only once:$\r$\n$\r$\n1. With MSFS closed, click Turn on broadcast.$\r$\n2. Scan the QR code with your tablet or phone.$\r$\n3. Load the PMDG 737 and click Test keys."
+  !define MUI_FINISHPAGE_TEXT_LARGE ; sem isto os ultimos passos ficam cortados
   !define MUI_FINISHPAGE_RUN_TEXT "Open CDU 738 now"
   !define MUI_FINISHPAGE_LINK "Read the guide on GitHub"
   !define MUI_FINISHPAGE_LINK_LOCATION "https://github.com/Bernardo-vignatti/cdu738/blob/main/README.md"

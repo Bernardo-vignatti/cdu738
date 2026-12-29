@@ -17,6 +17,8 @@ public static class Jan {
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
   public struct RECT { public int L, T, R, B; }
   public static string Texto(IntPtr h) { var s = new StringBuilder(2000); GetWindowText(h, s, 2000); return s.ToString(); }
   public static string Classe(IntPtr h) { var s = new StringBuilder(200); GetClassName(h, s, 200); return s.ToString(); }
@@ -26,8 +28,14 @@ public static class Jan {
 }
 '@
 New-Item -ItemType Directory -Force $Pasta | Out-Null
-function Esperar($oQue, $f) { foreach ($i in 1..120) { $r = & $f; if ($r) { return $r }; Start-Sleep -Milliseconds 500 }; if ($jan) { Foto 'falha'; Write-Host ([Jan]::Tudo($jan)) }; throw "Nao apareceu: $oQue" }
-function Clicar($h) { [Jan]::PostMessage($h, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
+function Esperar($oQue, $f, $tentativas = 40) { foreach ($i in 1..$tentativas) { $r = & $f; if ($r) { return $r }; Start-Sleep -Milliseconds 500 }; if ($jan) { Foto 'falha'; Write-Host ([Jan]::Tudo($jan)); Stop-Process $p -Force }; throw "Nao apareceu: $oQue" }
+# Mouse de verdade, no meio do botao, como uma pessoa faria.
+function Clicar($h) {
+  [Jan]::SetForegroundWindow($jan) | Out-Null; Start-Sleep -Milliseconds 200
+  $r = New-Object Jan+RECT; [Jan]::GetWindowRect($h, [ref]$r) | Out-Null
+  [Jan]::SetCursorPos([int](($r.L + $r.R) / 2), [int](($r.T + $r.B) / 2)) | Out-Null; Start-Sleep -Milliseconds 100
+  [Jan]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 60; [Jan]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
+}
 function Foto($nome) {
   [Jan]::SetForegroundWindow($jan) | Out-Null; Start-Sleep -Milliseconds 700
   $r = New-Object Jan+RECT; [Jan]::GetWindowRect($jan, [ref]$r) | Out-Null
@@ -48,9 +56,10 @@ foreach ($pg in $paginas) {
   Esperar $pg[0] { [Jan]::Filho($jan, $pg[1]) -ne [IntPtr]::Zero } | Out-Null
   if ($pg[0] -eq '4-opcoes') { Foto $pg[0]; Clicar ([Jan]::Filho($jan, 'desktop shortcut')); Start-Sleep -Milliseconds 300 } else { Foto $pg[0] }
   Clicar ([Jan]::GetDlgItem($jan, 1))
+  Esperar "sair da pagina $($pg[0])" { [Jan]::Filho($jan, $pg[1]) -eq [IntPtr]::Zero } | Out-Null
 }
-Start-Sleep 1; Foto '5-instalando'
-Esperar 'o final' { [Jan]::Filho($jan, 'Ready to fly') -ne [IntPtr]::Zero } | Out-Null
+Foto '5-instalando'
+Esperar 'o final' { [Jan]::Filho($jan, 'Ready to fly') -ne [IntPtr]::Zero } 180 | Out-Null
 Foto '6-final'
 if (!(Test-Path "$env:ProgramFiles\CDU 738\CDU 738.exe")) { throw 'O app nao foi instalado' }
 if ((Test-Path "$env:PUBLIC\Desktop\CDU 738.lnk") -or (Test-Path "$env:USERPROFILE\Desktop\CDU 738.lnk")) { throw 'Criou o atalho que a pessoa desmarcou' }

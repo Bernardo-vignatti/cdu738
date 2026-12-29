@@ -51,4 +51,5 @@ for (let i = 0; i < 90 && !(instalada().startsWith(version) && aberto()); i++) a
 assert.ok(instalada().startsWith(version), `ficou na ${instalada()}`);
 assert.ok(aberto(), 'o app nao reabriu');
 console.log('ok um clique instalou a', instalada(), 'e reabriu o app');
+execSync('taskkill /F /IM "CDU 738.exe"');
 process.exit();

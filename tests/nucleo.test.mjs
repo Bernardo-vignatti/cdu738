@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter, once } from 'node:events';
 import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import simconnect from 'node-simconnect';
@@ -19,6 +20,8 @@ import { ativarArquivo, basesDoMsfs, procurar } from '../app/ponte/opcoes.js';
 
 const { RawBuffer, open: abrirSimConnect } = simconnect;
 const pasta = () => mkdtemp(path.join(os.tmpdir(), 'cdu738-'));
+// O sistema escolhe: no Windows, uma porta sorteada pode cair numa faixa reservada.
+const portaLivre = () => new Promise(ok => { const s = net.createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 
 test('números das teclas iguais aos do SDK', () => {
@@ -94,19 +97,20 @@ class SimFalso extends EventEmitter {
   setClientData(a, d, r, n, t, b) { this.chegou('controle', b.readUInt32LE(0)); }
 }
 
-for (const metodo of METODOS) test(`descobre sozinho o método "${metodo}" e limpa a letra de teste`, async () => {
+for (const metodo of METODOS) test(`descobre sozinho o método "${metodo}" e limpa a letra de teste`, async t => {
   const sim = new SimFalso(metodo);
   const p = new Pmdg({ abrir: async () => ({ handle: sim }) }).iniciar();
+  t.after(() => p.parar());
   await once(p, 'tela');
   assert.equal(await descobrir(p, 0, 200), metodo);
   await pausa(10);
   assert.equal(sim.texto, '');
-  p.parar();
 });
 
-test('luzes do CDU e reconexão quando o simulador fecha', async () => {
+test('luzes do CDU e reconexão quando o simulador fecha', async t => {
   const sims = [];
   const p = new Pmdg({ espera: 20, abrir: async () => { sims.push(new SimFalso('evento')); return { handle: sims.at(-1) }; } }).iniciar();
+  t.after(() => p.parar());
   await once(p, 'tela');
   sims[0].dado(2, [1, 0, 0, 0, 0, 0, 0, 1, 0, 0]);
   assert.equal(p.luzes[0].exec, true); assert.equal(p.luzes[1].msg, true); assert.equal(p.luzes[0].msg, false);
@@ -116,13 +120,12 @@ test('luzes do CDU e reconexão quando o simulador fecha', async () => {
   assert.equal(p.estado, 'procurando'); assert.equal(p.telas[0], null); assert.equal(sims[0].fechado, true);
   await once(p, 'tela');
   assert.equal(sims.length, 2);
-  p.parar();
 });
 
 // Nucleo de verdade, com porta livre, em demonstracao.
 async function abrirNucleo(t, extra = {}) {
   const n = new Nucleo({ arquivo: path.join(await pasta(), 'config.json'), listarRedes: () => [{ nome: 'Wi-Fi', ip: '127.0.0.1' }], ...extra });
-  n.config.definir({ demo: !extra.criarAviao, porta: 20000 + Math.floor(Math.random() * 30000) });
+  n.config.definir({ demo: !extra.criarAviao, porta: await portaLivre() });
   await n.iniciar();
   t.after(() => n.parar());
   const { porta, codigo } = n.config.valores;
@@ -181,9 +184,9 @@ test('nucleo: porta ocupada vira aviso e trocar a porta resolve', async t => {
   const { n } = await abrirNucleo(t);
   const { n: outro } = await abrirNucleo(t);
   await outro.definir({ porta: n.config.valores.porta });
-  assert.match(outro.resumo().erro, /já está em uso/);
+  assert.match(outro.resumo().erro, /already in use/);
   assert.equal(outro.resumo().ligacao, '');
-  await outro.definir({ porta: n.config.valores.porta + 1 });
+  await outro.definir({ porta: await portaLivre() });
   assert.equal(outro.resumo().erro, '');
 });
 
@@ -199,7 +202,7 @@ test('nucleo: teste das teclas grava o metodo e o tablet passa a usa-lo', async 
   ws.send('{"t":"tecla","cdu":0,"k":"5"}');
   await pausa(60);
   assert.equal(sim.texto, '5');
-  await assert.rejects(n.testarTeclas(), /última linha/); // nao digita por cima do que o piloto escreveu
+  await assert.rejects(n.testarTeclas(), /last line/); // nao digita por cima do que o piloto escreveu
   sim.emit('quit');
   await pausa(40);
   assert.equal(ws.textos.at(-1).sim, false);
@@ -208,12 +211,13 @@ test('nucleo: teste das teclas grava o metodo e o tablet passa a usa-lo', async 
 for (const aceita of METODOS) test(`protocolo real do SimConnect, aviao que aceita "${aceita}"`, async t => {
   const msfs = new MsfsFalso({ aceita, atraso: aceita === 'mouse' ? 350 : 5 });
   await msfs.abrir({ port: 0, host: '127.0.0.1' });
+  t.after(() => msfs.fechar());
   const abrir = (nome, protocolo) => abrirSimConnect(nome, protocolo, { remote: { host: '127.0.0.1', port: msfs.porta } });
   const { n, casa, codigo } = await abrirNucleo(t, { criarAviao: o => new Pmdg({ ...o, abrir, espera: 60 }) });
   const ate = async (f, o) => { for (let i = 0; i < 100 && !f(); i++) await pausa(20); assert.ok(f(), o); };
 
   await ate(() => n.situacao === 'sem-cdu', 'MSFS aberto, sem aviao');
-  await assert.rejects(n.testarTeclas(), /Carregue o PMDG/);
+  await assert.rejects(n.testarTeclas(), /Load the PMDG/);
   await pausa(150);
   msfs.carregarAviao();
   await ate(() => n.situacao === 'pronto', 'aviao carregado depois');

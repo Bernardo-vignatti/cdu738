@@ -13,7 +13,7 @@ const TIPOS = {
   '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 export const CODIGO_ERRADO = 4401;
-const TIPOS_DE_APARELHO = ['Tablet', 'Celular', 'Computador'];
+const TIPOS_DE_APARELHO = ['Tablet', 'Phone', 'Computer'];
 const resumo = s => createHash('sha256').update(String(s)).digest();
 
 export function criarServidor(aviao, { codigo, aoMudarAparelhos = () => {} }) {
@@ -26,7 +26,7 @@ export function criarServidor(aviao, { codigo, aoMudarAparelhos = () => {} }) {
       const corpo = await readFile(arquivo);
       res.writeHead(200, { 'content-type': tipo, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }).end(corpo);
     } catch {
-      res.writeHead(404).end('Não encontrado');
+      res.writeHead(404).end('Not found');
     }
   });
 
@@ -54,7 +54,7 @@ export function criarServidor(aviao, { codigo, aoMudarAparelhos = () => {} }) {
     const enviado = new URL(req.url, 'http://x').searchParams.get('c') ?? '';
     if (!timingSafeEqual(resumo(enviado.toUpperCase()), resumo(codigo))) return c.close(CODIGO_ERRADO);
     c.vivo = true;
-    c.tipo = 'Aparelho';
+    c.tipo = 'Device';
     aparelhos.add(c);
     avisar();
     c.on('pong', () => { c.vivo = true; });

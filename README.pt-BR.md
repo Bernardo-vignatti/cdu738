@@ -66,7 +66,7 @@ CDU 738.exe ── janela, bandeja e atualização (app/main.js)
    └── simulada.js   o CDU de demonstração
 ```
 
-As fontes públicas divergem sobre como o avião aceita teclas vindas de fora. O app conhece quatro formas, e o botão **Testar teclas** acha a certa: digita uma letra de cada jeito, vê qual aparece na tela, apaga e guarda.
+As fontes públicas divergem sobre como o avião aceita teclas vindas de fora. O app conhece quatro formas, e o botão **Test keys** acha a certa: digita uma letra de cada jeito, vê qual aparece na tela, apaga e guarda.
 
 ## Requisitos
 
@@ -79,9 +79,9 @@ As fontes públicas divergem sobre como o avião aceita teclas vindas de fora. O
 1. Baixe o `CDU-738-Setup-<versão>.exe` na [última versão](../../releases/latest) e rode. Ele libera o app no firewall do Windows em redes **privadas**.
    - O instalador não tem assinatura digital, então o SmartScreen pode avisar: clique em **Mais informações › Executar assim mesmo**.
    - Seu Wi-Fi precisa estar como rede **privada** no Windows.
-2. Com o MSFS **fechado**, abra a página **PMDG 737** e clique em **Ligar a transmissão**. Uma cópia de cada arquivo é guardada.
+2. Com o MSFS **fechado**, abra a página **PMDG 737** e clique em **Turn on broadcast**. Uma cópia de cada arquivo é guardada.
 3. Leia o QR Code com o aparelho.
-4. Carregue o PMDG 737, ligue a energia e clique em **Testar teclas**.
+4. Carregue o PMDG 737, ligue a energia e clique em **Test keys**.
 
 Depois disso é só abrir o simulador: o app inicia com o Windows e se conecta sozinho.
 
@@ -89,11 +89,11 @@ No iPad e no iPhone, **Compartilhar › Adicionar à Tela de Início** abre o pa
 
 ## Problemas comuns
 
-**O aparelho não abre a página.** Confira se ele está no mesmo Wi-Fi e se o Windows trata a rede como privada. Com VPN ou placas virtuais, escolha outra rede na página **Tablet e celular**.
+**O aparelho não abre a página.** Confira se ele está no mesmo Wi-Fi e se o Windows trata a rede como privada. Com VPN ou placas virtuais, escolha outra rede na página **Tablet and phone**.
 
-**"Aguardando o CDU" com o avião carregado.** A transmissão está desligada. Feche o MSFS, ligue na página **PMDG 737** e abra de novo.
+**"Waiting for the CDU" com o avião carregado.** A transmissão está desligada. Feche o MSFS, ligue na página **PMDG 737** e abra de novo.
 
-**A tela aparece, mas as teclas não fazem nada.** Use **Testar teclas**. Se nenhuma forma funcionar, **Configurações › Copiar diagnóstico** copia um relatório para abrir uma [issue](../../issues).
+**A tela aparece, mas as teclas não fazem nada.** Use **Test keys**. Se nenhuma forma funcionar, **Settings › Copy diagnostics** copia um relatório para abrir uma [issue](../../issues).
 
 **O ícone na tela de início parou de funcionar.** O endereço do PC mudou. Leia o QR Code de novo ou reserve um endereço para o PC no roteador.
 
@@ -116,7 +116,7 @@ As interfaces são HTML, CSS e JavaScript puros, sem etapa de build: o painel do
 - Só o PMDG 737 para MSFS 2020.
 - O navegador só mantém a tela acesa depois do primeiro toque, e isso depende do aparelho.
 - A conexão não é criptografada. Use na rede de casa e nunca abra a porta para a internet.
-- O instalador não tem assinatura digital.
+- O instalador não tem assinatura digital, e a interface é em inglês.
 
 ## Créditos
 

@@ -41,6 +41,6 @@ Irmão do COM Radio (`ivao-com-radio`): mesma linguagem visual e mesma organiza�
 
 ## Convenções
 
-Código em português; comentários sem acento; textos da interface com acento. Sem framework e sem build no front. `README.md` em inglês e `README.pt-BR.md` iguais: mudou um, muda o outro. Os prints saem de `npm run prints`.
+Código em português; comentários sem acento; tudo que o usuário vê (app, painel, instalador, releases) em inglês. Português só no `README.pt-BR.md`. Sem framework e sem build no front. `README.md` em inglês e `README.pt-BR.md` iguais: mudou um, muda o outro. Os prints saem de `npm run prints`.
 
 A versão mora no `package.json`. Para publicar: mude a versão, escreva `docs/versoes/v<versão>.md`, faça o commit e crie a tag `v<versão>`. O GitHub testa e anexa o instalador.

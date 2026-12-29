@@ -3,7 +3,7 @@
   "productName": "CDU 738",
   "version": "1.0.0",
   "private": true,
-  "description": "CDU 738 — o CDU do PMDG 737-800 no tablet e no celular, para o MSFS 2020",
+  "description": "CDU 738: the PMDG 737-800 CDU on your tablet or phone, for MSFS 2020",
   "author": "Bernardo Vignatti",
   "license": "MIT",
   "repository": "github:Bernardo-vignatti/cdu738",
@@ -16,7 +16,7 @@
   "scripts": {
     "start": "electron .",
     "demo": "electron . --demo",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-timeout=60000 --test-force-exit tests/*.test.mjs",
     "icons": "node tools/icones.mjs",
     "prints": "node tools/prints.mjs",
     "build": "electron-builder --win --x64 --publish never"
@@ -46,7 +46,6 @@
       "LICENSE"
     ],
     "electronLanguages": [
-      "pt-BR",
       "en-US"
     ],
     "win": {
@@ -59,9 +58,9 @@
       "perMachine": true,
       "allowToChangeInstallationDirectory": true,
       "installerLanguages": [
-        "pt_BR"
+        "en_US"
       ],
-      "language": "1046",
+      "language": "1033",
       "license": "LICENSE",
       "include": "assets/installer.nsh",
       "shortcutName": "CDU 738",

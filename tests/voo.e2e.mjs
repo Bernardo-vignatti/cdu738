@@ -31,7 +31,7 @@ const { porta, codigo } = (await pc.evaluate(() => window.cdu738.acao('resumo'))
 
 await pc.click('nav [data-ir=pmdg]');
 await pc.click('#ativar');
-await pc.waitForSelector('#opcoes-etiqueta:has-text("ligada")');
+await pc.waitForSelector('#opcoes-etiqueta:text-is("on")');
 assert.equal(await readFile(path.join(work, '737_Options.ini'), 'latin1'), '[Geral]\r\nUnidade=KG\r\n\r\n[SDK]\r\nEnableDataBroadcast=1\r\nEnableCDUBroadcast.0=1\r\nEnableCDUBroadcast.1=1\r\n');
 passo('liga a transmissao no arquivo do PMDG');
 
@@ -39,18 +39,18 @@ const navegador = await pw.chromium.launch();
 const cel = await (await navegador.newContext({ viewport: { width: 390, height: 797 }, hasTouch: true, isMobile: true })).newPage();
 cel.on('pageerror', e => erros.push(e.message));
 await cel.goto(`http://localhost:${porta}/?c=${codigo}`);
-await cel.waitForSelector('text=Aguardando o MSFS');
+await cel.waitForSelector('text=Waiting for MSFS');
 
 const msfs = new MsfsFalso({ aceita: 'mouse', atraso: 30 });
 await msfs.abrir(windows ? CANO : { port: 2048, host: 'localhost' });
-await cel.waitForSelector('text=Aguardando o CDU', { timeout: 15000 });
+await cel.waitForSelector('text=Waiting for the CDU', { timeout: 15000 });
 passo('acha o MSFS sozinho');
 msfs.carregarAviao();
 await cel.waitForSelector('#l-cdu.ok', { timeout: 15000 });
 passo('mostra a tela assim que o aviao carrega');
 
 await pc.click('#testar');
-await pc.waitForSelector('#teclas-etiqueta:has-text("funcionando")', { timeout: 15000 });
+await pc.waitForSelector('#teclas-etiqueta:text-is("working")', { timeout: 15000 });
 passo('descobre como apertar as teclas');
 
 for (const k of [...'SBSP', 'L1', 'R6']) await cel.tap(`[data-k="${k}"]`);
@@ -76,7 +76,7 @@ for (let i = 0; i < 10; i++) {
 console.log('   toque ate a tela, com 30 ms de aviao:', tempos.sort((a, b) => a - b)[5], 'ms');
 
 await msfs.fechar();
-await cel.waitForSelector('text=Aguardando o MSFS', { timeout: 15000 });
+await cel.waitForSelector('text=Waiting for MSFS', { timeout: 15000 });
 const outro = new MsfsFalso({ aceita: 'mouse' });
 await outro.abrir(windows ? CANO : { port: 2048, host: 'localhost' });
 outro.carregarAviao();

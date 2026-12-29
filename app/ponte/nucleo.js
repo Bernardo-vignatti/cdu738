@@ -39,7 +39,7 @@ export class Nucleo extends EventEmitter {
     let antes = '';
     aviao.on('estado', () => {
       const agora = this.situacao;
-      if (agora !== antes) this.anotar({ procurando: 'Procurando o MSFS', 'sem-cdu': 'MSFS encontrado, sem tela do CDU', pronto: 'Recebendo a tela do CDU' }[antes = agora]);
+      if (agora !== antes) this.anotar({ procurando: 'Looking for MSFS', 'sem-cdu': 'MSFS found, no CDU screen yet', pronto: 'Receiving the CDU screen' }[antes = agora]);
       this.emit('mudou');
     });
     aviao.on('excecao', e => this.anotar(`SimConnect: ${e.exceptionName ?? e.exception}`));
@@ -48,9 +48,9 @@ export class Nucleo extends EventEmitter {
     try {
       await this.servidor.escutar(porta);
       this.erro = '';
-      this.anotar(`${demo ? 'Demonstração' : 'Ponte'} aberta na porta ${porta}`);
+      this.anotar(`${demo ? 'Demo' : 'Server'} running on port ${porta}`);
     } catch (e) {
-      this.erro = e.code === 'EADDRINUSE' ? `A porta ${porta} já está em uso por outro programa. Escolha outra nas preferências.` : `Não consegui abrir a porta ${porta} (${e.code ?? e.message}).`;
+      this.erro = e.code === 'EADDRINUSE' ? `Port ${porta} is already in use by another program. Choose another one in Settings.` : `Could not open port ${porta} (${e.code ?? e.message}).`;
       this.anotar(this.erro);
     }
     clearInterval(this.vigia);
@@ -86,13 +86,13 @@ export class Nucleo extends EventEmitter {
   novoCodigo() { return this.definir({ codigo: gerarCodigo() }); }
 
   async testarTeclas() {
-    if (this.config.valores.demo) throw new Error('Desligue o modo demonstração para testar no avião.');
+    if (this.config.valores.demo) throw new Error('Turn off demo mode to test on the aircraft.');
     const aviao = this.aviao;
     const metodo = await descobrir(aviao);
-    if (!metodo) { this.anotar('Teste de teclas: nenhum método funcionou'); throw new Error('A tela chega, mas o avião não aceitou as teclas. Copie o diagnóstico e me envie.'); }
+    if (!metodo) { this.anotar('Key test: no method worked'); throw new Error('The screen comes through, but the aircraft did not accept the keys. Copy the diagnostics in Settings and open an issue on GitHub.'); }
     aviao.metodo = metodo;
     await this.definir({ metodo, teclasTestadas: true });
-    this.anotar(`Teste de teclas: "${metodo}" funcionou`);
+    this.anotar(`Key test: "${metodo}" worked`);
   }
 
   resumo() {

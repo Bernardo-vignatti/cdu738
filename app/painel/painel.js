@@ -8,12 +8,12 @@ const lembrar = k => { try { return localStorage.getItem('cdu738.' + k); } catch
 // ---------- teclas ----------
 const botao = (k, rotulo = k, extra = '') => `<button type="button" data-k="${k}" ${extra}>${rotulo}</button>`;
 const seletoras = lado => [1, 2, 3, 4, 5, 6].map(n =>
-  botao(lado + n, '', `aria-label="Tecla lateral ${lado === 'L' ? 'esquerda' : 'direita'} ${n}" style="grid-row:${n * 4} / span 4"`)).join('');
+  botao(lado + n, '', `aria-label="${lado === 'L' ? 'Left' : 'Right'} line select key ${n}" style="grid-row:${n * 4} / span 4"`)).join('');
 $('esquerda').innerHTML = seletoras('L');
 $('direita').innerHTML = seletoras('R');
 $('funcoes').innerHTML = [
   botao('INIT_REF', 'INIT\nREF'), botao('RTE'), botao('CLB'), botao('CRZ'), botao('DES'),
-  '<div class="brilho"><button type="button" data-brilho="-1" aria-label="Diminuir brilho">−</button><button type="button" data-brilho="1" aria-label="Aumentar brilho">+</button><span>BRT</span></div>',
+  '<div class="brilho"><button type="button" data-brilho="-1" aria-label="Decrease brightness">−</button><button type="button" data-brilho="1" aria-label="Increase brightness">+</button><span>BRT</span></div>',
   botao('MENU'), botao('LEGS'), botao('DEP_ARR', 'DEP\nARR'), botao('HOLD'), botao('PROG'), botao('EXEC', 'EXEC', 'id="exec"'),
 ].join('');
 $('paginas').innerHTML = [['N1_LIMIT', 'N1\nLIMIT'], ['FIX', 'FIX'], ['PREV_PAGE', 'PREV\nPAGE'], ['NEXT_PAGE', 'NEXT\nPAGE']].map(x => botao(...x)).join('');
@@ -42,7 +42,7 @@ function mostrarAviso(titulo, detalhe = '', pedirCodigo = false) {
   aviso.replaceChildren(document.createElement('i'), titulo, d);
   if (!pedirCodigo) return;
   const f = document.createElement('form');
-  f.innerHTML = '<input id="codigo" aria-label="Código de acesso" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Entrar</button>';
+  f.innerHTML = '<input id="codigo" aria-label="Access code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Connect</button>';
   f.addEventListener('submit', e => { e.preventDefault(); fonte.entrar(f.querySelector('input').value.trim().toUpperCase()); });
   aviso.append(f);
 }
@@ -81,10 +81,10 @@ function ponte() {
     entrar(c) { codigo = c; recusado = false; avisoAtual = null; ligar(); atualizar(); },
     situacao() {
       demonstrando(info?.demo);
-      if (recusado) { lampadas('erro'); mostrarAviso('Digite o código de acesso', 'Ele aparece na janela do CDU 738 no PC. Ler o QR Code de novo também funciona.', true); }
-      else if (!info) { lampadas('espera'); mostrarAviso('Aguardando o PC', 'Abra o CDU 738 no PC e confira se este aparelho está no mesmo Wi-Fi.'); }
-      else if (!info.sim) { lampadas('ok', 'espera'); mostrarAviso('Aguardando o MSFS', 'Abra o simulador no PC. A ligação é automática.'); }
-      else if (!info.tela[cdu]) { lampadas('ok', 'ok', 'espera'); mostrarAviso('Aguardando o CDU', 'Carregue o PMDG 737. Se ele já está carregado, veja a página PMDG na janela do PC.'); }
+      if (recusado) { lampadas('erro'); mostrarAviso('Enter the access code', 'It is shown in the CDU 738 window on your PC. Scanning the QR code again also works.', true); }
+      else if (!info) { lampadas('espera'); mostrarAviso('Waiting for the PC', 'Open CDU 738 on your PC and check that this device is on the same Wi-Fi.'); }
+      else if (!info.sim) { lampadas('ok', 'espera'); mostrarAviso('Waiting for MSFS', 'Open the simulator on your PC. It connects by itself.'); }
+      else if (!info.tela[cdu]) { lampadas('ok', 'ok', 'espera'); mostrarAviso('Waiting for the CDU', 'Load the PMDG 737. If it is already loaded, see the PMDG 737 page in the PC window.'); }
       else { lampadas('ok', info.demo ? 'espera' : 'ok', info.demo ? 'espera' : 'ok'); mostrarAviso(); }
     },
   };
@@ -98,7 +98,7 @@ function ponte() {
       clearTimeout(limite);
       const lado = Math.min(screen.width, screen.height);
       const toque = matchMedia('(pointer: coarse)').matches;
-      este.send(JSON.stringify({ t: 'oi', tipo: !toque ? 'Computador' : lado < 600 ? 'Celular' : 'Tablet' }));
+      este.send(JSON.stringify({ t: 'oi', tipo: !toque ? 'Computer' : lado < 600 ? 'Phone' : 'Tablet' }));
     };
     ws.onmessage = e => {
       if (typeof e.data !== 'string') {
@@ -196,4 +196,4 @@ if (!document.documentElement.requestFullscreen) $('cheia').hidden = true;
 $('cheia').addEventListener('click', () => {
   (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 });
-document.addEventListener('fullscreenchange', () => { $('cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'; });
+document.addEventListener('fullscreenchange', () => { $('cheia').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });

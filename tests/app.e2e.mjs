@@ -22,7 +22,7 @@ const pc = await app.firstWindow();
 pc.on('pageerror', e => erros.push(e.message));
 const resumo = async () => (await pc.evaluate(() => window.cdu738.acao('resumo'))).valor;
 await pc.waitForSelector('.qr svg');
-assert.match(await pc.textContent('#lado-texto'), /Esperando o MSFS/);
+assert.match(await pc.textContent('#lado-texto'), /Waiting for MSFS/);
 let r = await resumo();
 passo('abre esperando o MSFS');
 
@@ -31,8 +31,8 @@ const c = await navegador.newContext({ viewport: { width: 390, height: 797 }, ha
 const cel = await c.newPage();
 cel.on('pageerror', e => erros.push(e.message));
 await cel.goto(`http://localhost:${r.porta}/?c=${r.codigo}`);
-await cel.waitForSelector('text=Aguardando o MSFS');
-await pc.waitForSelector('#estados >> text=Celular');
+await cel.waitForSelector('text=Waiting for MSFS');
+await pc.waitForSelector('#estados >> text=Phone');
 passo('celular conecta e aparece no PC');
 
 await pc.click('nav [data-ir=config]');
@@ -61,8 +61,8 @@ await pc.click('[data-acao=copiarDiagnostico]');
 const diagnostico = await app.evaluate(({ clipboard }) => clipboard.readText());
 assert.match(diagnostico, /CDU 738 \d/);
 assert.ok(!diagnostico.includes((await resumo()).codigo), 'o diagnostico nao leva o codigo');
-assert.match((await pc.evaluate(() => window.cdu738.acao('constructor'))).erro, /desconhecida/);
-assert.match((await pc.evaluate(() => window.cdu738.acao('definir', { codigo: 'AAAAAAAA' }))).erro, /desconhecida/);
+assert.match((await pc.evaluate(() => window.cdu738.acao('constructor'))).erro, /Unknown/);
+assert.match((await pc.evaluate(() => window.cdu738.acao('definir', { codigo: 'AAAAAAAA' }))).erro, /Unknown/);
 passo('diagnostico sem o codigo e acoes desconhecidas recusadas');
 
 await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
@@ -78,8 +78,8 @@ assert.equal(await visivel(), true);
 passo('abrir de novo mostra a janela em vez de duplicar');
 
 await app.evaluate(({ app: a }) => a.quit()).catch(() => {});
-await cel.waitForSelector('text=Aguardando o PC', { timeout: 6000 });
+await cel.waitForSelector('text=Waiting for the PC', { timeout: 6000 });
 passo('sair desliga o servidor e o celular fica esperando');
-assert.match(await readFile(path.join(dados, 'cdu738.log'), 'utf8'), /aberta na porta/);
+assert.match(await readFile(path.join(dados, 'cdu738.log'), 'utf8'), /running on port/);
 await navegador.close();
 assert.deepEqual(erros, []);

@@ -48,7 +48,7 @@ export class CduDemo {
       },
       IDENT: {
         titulo: 'IDENT',
-        e: [['MODEL', '737-800'], ['NAV DATA', 'DEMO'], , , ['OP PROGRAM', 'DEMONSTRACAO'], ['', '<INDEX', , ir('INDEX')]],
+        e: [['MODEL', '737-800'], ['NAV DATA', 'DEMO'], , , ['OP PROGRAM', 'DEMO MODE'], ['', '<INDEX', , ir('INDEX')]],
         d: [['ENG RATING', '26K'], , , , , ['', 'POS INIT>', , ir('POS')]],
       },
       POS: {

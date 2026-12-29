@@ -66,7 +66,7 @@ CDU 738.exe ── window, tray and updates (app/main.js)
    └── simulada.js   the demo CDU
 ```
 
-Public sources disagree on how the aircraft accepts key presses from outside. The app knows four ways, and the **Testar teclas** (test keys) button finds the right one: it types one letter each way, checks which shows up on the screen, erases it and remembers.
+Public sources disagree on how the aircraft accepts key presses from outside. The app knows four ways, and the **Test keys** button finds the right one: it types one letter each way, checks which shows up on the screen, erases it and remembers.
 
 ## Requirements
 
@@ -79,9 +79,9 @@ Public sources disagree on how the aircraft accepts key presses from outside. Th
 1. Download `CDU-738-Setup-<version>.exe` from the [latest release](../../releases/latest) and run it. It allows the app on **private** networks in Windows Firewall.
    - The installer is not code-signed, so SmartScreen may warn you: click **More info › Run anyway**.
    - Your Wi-Fi must be set as a **private** network in Windows.
-2. With MSFS **closed**, open the **PMDG 737** page and click **Ligar a transmissão** (turn on the broadcast). A copy of each file is kept.
+2. With MSFS **closed**, open the **PMDG 737** page and click **Turn on broadcast**. A copy of each file is kept.
 3. Scan the QR code with the device.
-4. Load the PMDG 737, power it up and click **Testar teclas** (test keys).
+4. Load the PMDG 737, power it up and click **Test keys**.
 
 From then on, just open the simulator: the app starts with Windows and connects by itself.
 
@@ -89,11 +89,11 @@ On iPad and iPhone, **Share › Add to Home Screen** opens the panel full screen
 
 ## Troubleshooting
 
-**The device doesn't open the page.** Check that it is on the same Wi-Fi and that Windows treats it as a private network. With a VPN or virtual adapters, pick another network on the **Tablet e celular** page.
+**The device doesn't open the page.** Check that it is on the same Wi-Fi and that Windows treats it as a private network. With a VPN or virtual adapters, pick another network on the **Tablet and phone** page.
 
-**"Aguardando o CDU" with the aircraft loaded.** The broadcast is off. Close MSFS, turn it on in the **PMDG 737** page and open it again.
+**"Waiting for the CDU" with the aircraft loaded.** The broadcast is off. Close MSFS, turn it on in the **PMDG 737** page and open it again.
 
-**The screen shows but the keys do nothing.** Run **Testar teclas**. If none works, **Configurações › Copiar diagnóstico** copies a report to open an [issue](../../issues).
+**The screen shows but the keys do nothing.** Run **Test keys**. If none works, **Settings › Copy diagnostics** copies a report to open an [issue](../../issues).
 
 **The home screen icon stopped working.** The PC's address changed. Scan the QR code again, or reserve an address for the PC in your router.
 
@@ -116,7 +116,7 @@ The interfaces are plain HTML, CSS and JavaScript with no build step: the device
 - PMDG 737 for MSFS 2020 only.
 - The browser only keeps the screen awake after the first touch, and that depends on the device.
 - The connection is not encrypted. Use it on your home network and never open the port to the internet.
-- The installer is not code-signed, and the interface is in Portuguese.
+- The installer is not code-signed.
 
 ## Credits
 

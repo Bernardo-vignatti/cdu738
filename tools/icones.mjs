@@ -25,7 +25,6 @@ const desenhar = async (tamanho, raio = 14, simples = tamanho <= 32) => {
   return png;
 };
 await mkdir('assets', { recursive: true });
-await writeFile('assets/icon.png', await desenhar(512));
 await writeFile('assets/bandeja.png', await desenhar(16, 12));
 await writeFile('assets/bandeja@2x.png', await desenhar(32, 12));
 await writeFile('app/painel/icone-180.png', await desenhar(180, 0)); // o iOS arredonda sozinho

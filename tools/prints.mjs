@@ -33,15 +33,11 @@ const foto = async (nome, aparelho, preparar) => {
 };
 const tocar = async (p, ...teclas) => { for (const k of teclas) await p.tap(`[data-k="${k}"]`); };
 await foto('tablet', { viewport: { width: 820, height: 1106 } }, p => tocar(p, 'LEGS'));
-await foto('tablet-deitado', { viewport: { width: 1180, height: 746 } }, p => tocar(p, 'PROG'));
 await foto('celular', { viewport: { width: 390, height: 797 }, isMobile: true }, p => tocar(p, 'RTE', ...'SBSP', 'L1', 'R6'));
 await pc.waitForTimeout(400);
 await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1180, 1000));
-for (const pagina of ['painel', 'conectar', 'pmdg', 'config']) {
-  await pc.click(`nav [data-ir=${pagina}]`);
-  await pc.waitForTimeout(300);
-  await pc.screenshot({ path: `${destino}/pc-${pagina}.png` });
-}
+await pc.waitForTimeout(300);
+await pc.screenshot({ path: `${destino}/pc-painel.png` });
 await navegador.close();
 await app.close();
 console.log(erros.length ? erros : 'Sem erros.');

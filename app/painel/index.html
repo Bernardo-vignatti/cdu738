@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CDU 738</title>
+<meta name="claude:search" content="Painel interativo que imita o CDU/FMC de um Boeing 737-800, com tela de 24 por 14 caracteres, teclas de página, letras e números. Nesta versão funciona em modo de demonstração com dados fictícios: a pessoa digita, usa as teclas laterais e troca de página. Visual de painel de cabine cinza com tela preta.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#191817">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="tela.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <div class="lampadas" id="lampadas" role="status"><span class="lampada" id="l-pc"><i></i>PC</span><span class="lampada" id="l-msfs"><i></i>MSFS</span><span class="lampada" id="l-cdu"><i></i>CDU</span></div>
+  <div id="lado" role="group" aria-label="Qual CDU usar">
+    <button type="button" data-cdu="0" aria-label="CDU do comandante">CPT</button><button type="button" data-cdu="1" aria-label="CDU do copiloto">F/O</button>
+  </div>
+  <button type="button" id="cheia">Tela cheia</button>
+</header>
+<main id="cdu">
+  <i class="parafuso"></i><i class="parafuso"></i><i class="parafuso"></i><i class="parafuso"></i>
+  <section class="visor">
+    <div class="lsk" id="esquerda"></div>
+    <div id="tela"></div>
+    <div class="lsk" id="direita"></div>
+  </section>
+  <section class="teclado">
+    <div class="luzes"><b data-luz="call">CALL</b><b data-luz="fail">FAIL</b></div>
+    <div class="teclas">
+      <div id="funcoes"></div>
+      <div class="baixo">
+        <div class="numerico"><div id="paginas"></div><div id="numeros"></div></div>
+        <div id="letras"></div>
+      </div>
+    </div>
+    <div class="luzes"><b data-luz="msg">MSG</b><b data-luz="ofst">OFST</b></div>
+  </section>
+</main>
+<script src="nosleep.js"></script>
+<script type="module" src="painel.js"></script>
+</body>
+</html>

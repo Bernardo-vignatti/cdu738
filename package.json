@@ -1,0 +1,80 @@
+{
+  "name": "cdu738",
+  "productName": "CDU 738",
+  "version": "0.9.0",
+  "private": true,
+  "description": "CDU 738 — o CDU do PMDG 737-800 no tablet e no celular, para o MSFS 2020",
+  "author": "Bernardo Vignatti",
+  "license": "MIT",
+  "repository": "github:Bernardo-vignatti/cdu738",
+  "homepage": "https://github.com/Bernardo-vignatti/cdu738",
+  "type": "module",
+  "main": "app/main.js",
+  "engines": {
+    "node": ">=20.17"
+  },
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "test": "node --test tests/*.test.mjs",
+    "icons": "node tools/icones.mjs",
+    "prints": "node tools/prints.mjs",
+    "build": "electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "node-simconnect": "^4.2.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "br.vignatti.cdu738",
+    "productName": "CDU 738",
+    "copyright": "Copyright © 2026 Bernardo Vignatti",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "app/**",
+      "assets/bandeja*.png",
+      "package.json",
+      "LICENSE"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "CDU-738-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": false,
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046",
+      "license": "LICENSE",
+      "include": "assets/installer.nsh",
+      "shortcutName": "CDU 738",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Bernardo-vignatti",
+      "repo": "cdu738",
+      "releaseType": "release"
+    }
+  },
+  "overrides": {
+    "semver@7": "^7.8.6"
+  }
+}

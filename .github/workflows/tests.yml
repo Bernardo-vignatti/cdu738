@@ -1,0 +1,70 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Instala o app
+        shell: pwsh
+        run: |
+          Start-Process (Get-ChildItem dist/CDU-738-Setup-*.exe) -ArgumentList '/S' -Wait
+          if (!(Test-Path "$env:ProgramFiles\CDU 738\CDU 738.exe")) { throw 'O app nao foi instalado' }
+          netsh advfirewall firewall show rule name="CDU 738"
+          if ($LASTEXITCODE) { throw 'Faltou a regra do firewall' }
+          Get-Process 'CDU 738' -ErrorAction SilentlyContinue | Stop-Process -Force
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - name: Usa o app instalado, com um simulador falso
+        shell: pwsh
+        run: |
+          $exe = "$env:ProgramFiles\CDU 738\CDU 738.exe"
+          node tests/app.e2e.mjs $exe
+          if ($LASTEXITCODE) { exit 1 }
+          node tests/voo.e2e.mjs $exe
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Desinstala
+        shell: pwsh
+        run: |
+          Get-Process 'CDU 738' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Process "$env:ProgramFiles\CDU 738\Uninstall CDU 738.exe" -ArgumentList '/S' -Wait
+          foreach ($i in 1..20) { if (!(Test-Path "$env:ProgramFiles\CDU 738\CDU 738.exe")) { exit 0 }; Start-Sleep 1 }
+          throw 'O app nao foi desinstalado'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalador
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "CDU 738 $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

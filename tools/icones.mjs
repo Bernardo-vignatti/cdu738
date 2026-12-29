@@ -1,6 +1,6 @@
 // Gera os icones a partir de um SVG so. Precisa do Playwright: npx playwright install chromium
 import { createRequire } from 'node:module';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 
 let chromium;
@@ -45,4 +45,34 @@ pngs.forEach((png, i) => {
   inicio += png.length;
 });
 await writeFile('assets/icon.ico', Buffer.concat([cabeca, ...pngs]));
+// Arte do instalador: o NSIS so aceita BMP de 24 bits, sem transparencia.
+const fonte = (await readFile('app/painel/fonts/b612-bold.woff2')).toString('base64');
+const bmp = async (w, h, html) => {
+  const p = await navegador.newPage({ viewport: { width: w, height: h } });
+  await p.setContent(`<style>@font-face{font-family:B;src:url(data:font/woff2;base64,${fonte})}*{margin:0;box-sizing:border-box}body{width:${w}px;height:${h}px;overflow:hidden;font:700 12px B}</style>${html}`);
+  await p.evaluate(() => document.fonts.ready);
+  const px = Buffer.from(await p.evaluate(async ([dados, w, h]) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + dados; await img.decode();
+    const c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(img, 0, 0);
+    return [...c.getImageData(0, 0, w, h).data];
+  }, [(await p.screenshot()).toString('base64'), w, h]));
+  await p.close();
+  const linha = Math.ceil(w * 3 / 4) * 4, b = Buffer.alloc(54 + linha * h);
+  b.write('BM'); b.writeUInt32LE(b.length, 2); b.writeUInt32LE(54, 10); b.writeUInt32LE(40, 14);
+  b.writeInt32LE(w, 18); b.writeInt32LE(h, 22); b.writeUInt16LE(1, 26); b.writeUInt16LE(24, 28); b.writeUInt32LE(linha * h, 34);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = (y * w + x) * 4, d = 54 + (h - 1 - y) * linha + x * 3;
+    b[d] = px[o + 2]; b[d + 1] = px[o + 1]; b[d + 2] = px[o];
+  }
+  return b;
+};
+const teclas = [...'ABCDEFGHIJKLMNO'].map(l => `<i>${l}</i>`).join('');
+await writeFile('assets/installerSidebar.bmp', await bmp(164, 314, `<style>
+  body{background:linear-gradient(#8a857c,#716c64 12%,#57524b);padding:14px;color:#f1eee6}
+  .t{height:128px;border-radius:7px;background:#050607;box-shadow:0 0 0 3px #22211f,0 0 0 4px #9a958b;padding:12px 11px;font-size:11px;line-height:19px}
+  .t b{color:#ff7af5}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:16px}
+  i{font-style:normal;height:25px;border-radius:4px;background:linear-gradient(#3b3a38,#1c1b1a);box-shadow:0 0 0 1px #191817;display:grid;place-items:center;font-size:11px}
+  h1{font-size:21px;margin-top:19px}p{font-size:10px;margin-top:3px;color:#e4dfd4}</style>
+  <div class=t>ACT RTE LEGS<br><b>SBGR</b><br>SBRJ<br>SBSP<br><span style="float:right">ACTIVATE&gt;</span></div><div class=g>${teclas}</div><h1>CDU 738</h1><p>o FMC na sua mão</p>`));
+await writeFile('assets/installerHeader.bmp', await bmp(150, 57, `<body style="background:#fff"><div style="position:absolute;right:9px;top:6px;width:45px">${svg(14, false)}</div>`));
 await navegador.close();
